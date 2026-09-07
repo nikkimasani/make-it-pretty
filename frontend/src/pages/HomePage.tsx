@@ -84,7 +84,7 @@ export function HomePage() {
       {/* Footer */}
       <footer className="px-4 sm:px-6 lg:px-8 py-8 border-t border-surface-100 dark:border-surface-800">
         <p className="text-center text-xs text-surface-400 dark:text-surface-600">
-          Make It Pretty &mdash; Built with FastAPI, React, TypeScript &amp; Tailwind CSS
+          Created by Nikki &middot; Make It Pretty &middot; Built with FastAPI, React, TypeScript &amp; Tailwind CSS
         </p>
       </footer>
     </div>
