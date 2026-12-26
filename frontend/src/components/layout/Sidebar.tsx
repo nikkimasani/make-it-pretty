@@ -126,7 +126,7 @@ export function Sidebar() {
 
           <div className="px-3 py-1">
             <p className="text-[10px] text-surface-400 dark:text-surface-600">
-              v0.1.0 &middot; Local-first
+              v0.1.0
             </p>
           </div>
         </div>

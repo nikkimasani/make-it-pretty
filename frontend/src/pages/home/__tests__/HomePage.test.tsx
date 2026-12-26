@@ -15,9 +15,9 @@ describe('HomePage', () => {
   it('renders hero section', () => {
     renderWithRouter();
     expect(screen.getByText('Make It Pretty')).toBeInTheDocument();
-    expect(screen.getByText('100% Local')).toBeInTheDocument();
+    expect(screen.getByText('No Account')).toBeInTheDocument();
     expect(screen.getByText('No AI')).toBeInTheDocument();
-    expect(screen.getByText('Privacy First')).toBeInTheDocument();
+    expect(screen.getByText('Nothing Stored')).toBeInTheDocument();
   });
 
   it('renders all workspace cards', () => {
@@ -31,6 +31,6 @@ describe('HomePage', () => {
 
   it('renders footer', () => {
     renderWithRouter();
-    expect(screen.getByText(/Built with FastAPI/)).toBeInTheDocument();
+    expect(screen.getByText(/TheCodeGalaxy/)).toBeInTheDocument();
   });
 });

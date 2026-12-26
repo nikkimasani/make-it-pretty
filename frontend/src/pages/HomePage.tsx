@@ -58,13 +58,13 @@ export function HomePage() {
             Make It Pretty
           </h1>
           <p className="text-base sm:text-lg text-surface-500 dark:text-surface-400 max-w-2xl mx-auto mb-8 leading-relaxed text-pretty">
-            Transform, beautify, format, and read your content — completely local and private.
-            No data ever leaves your machine.
+            Transform, beautify, format, and read your content — no account needed.
+            Your text goes to this site&rsquo;s server to be converted and isn&rsquo;t kept there.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-2 mb-10">
-            <FeaturePill>100% Local</FeaturePill>
+            <FeaturePill>No Account</FeaturePill>
             <FeaturePill>No AI</FeaturePill>
-            <FeaturePill>Privacy First</FeaturePill>
+            <FeaturePill>Nothing Stored</FeaturePill>
             <FeaturePill>Dark Mode</FeaturePill>
           </div>
         </div>
@@ -84,7 +84,7 @@ export function HomePage() {
       {/* Footer */}
       <footer className="px-4 sm:px-6 lg:px-8 py-8 border-t border-surface-100 dark:border-surface-800">
         <p className="text-center text-xs text-surface-400 dark:text-surface-600">
-          Created by Nikki &middot; Make It Pretty &middot; Built with FastAPI, React, TypeScript &amp; Tailwind CSS
+          Customized by Nikki &middot; Based on Make It Pretty by TheCodeGalaxy, open source (MIT)
         </p>
       </footer>
     </div>

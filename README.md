@@ -62,7 +62,7 @@ Existing solutions are fragmented:
 
 ### 🔒 Local-First by Design
 
-Everything runs on your machine. No data ever leaves your computer. No API keys, no telemetry, no third-party services. Perfect for sensitive documents, proprietary code, or offline environments.
+When you run it yourself, everything stays on your machine. (The hosted copy on Vercel sends text to its own server to convert it, and doesn't store it.) No API keys, no telemetry, no third-party services. Perfect for sensitive documents, proprietary code, or offline environments.
 
 ### 🎯 Intent-Based Workspaces
 
@@ -652,7 +652,7 @@ Contributions are welcome! Please read:
 
 <details>
 <summary><strong>Does this send my data anywhere?</strong></summary>
-<p>No. Zero telemetry, zero analytics, zero external API calls (except explicit URL fetching in the Reader workspace). Your files never leave your computer.</p>
+<p>No. Zero telemetry, zero analytics, zero external API calls (except explicit URL fetching in the Reader workspace). When you run it yourself, your files never leave your computer. The hosted copy on Vercel converts them on its own server and doesn't store them.</p>
 </details>
 
 <details>
