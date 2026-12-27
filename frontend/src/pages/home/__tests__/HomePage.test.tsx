@@ -1,36 +1,46 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { HomePage } from '../../HomePage';
+import { getRecent, saveRecent, suggestTool, takePaste } from '@/lib/handoff';
 
-function renderWithRouter() {
-  return render(
-    <MemoryRouter>
-      <HomePage />
-    </MemoryRouter>,
-  );
-}
+const show = () => render(<MemoryRouter><HomePage /></MemoryRouter>);
 
 describe('HomePage', () => {
-  it('renders hero section', () => {
-    renderWithRouter();
-    expect(screen.getByText('Make It Pretty')).toBeInTheDocument();
-    expect(screen.getByText('No Account')).toBeInTheDocument();
-    expect(screen.getByText('No AI')).toBeInTheDocument();
-    expect(screen.getByText('Nothing Stored')).toBeInTheDocument();
+  beforeEach(() => {
+    localStorage.clear();
+    sessionStorage.clear();
   });
 
-  it('renders all workspace cards', () => {
-    renderWithRouter();
-    expect(screen.getByText('Beautify')).toBeInTheDocument();
-    expect(screen.getByText('Format')).toBeInTheDocument();
-    expect(screen.getByText('Tabulate')).toBeInTheDocument();
-    expect(screen.getByText('Reader')).toBeInTheDocument();
-    expect(screen.getByText('Code Beautifier')).toBeInTheDocument();
-  });
-
-  it('renders footer', () => {
-    renderWithRouter();
+  it('opens on a paste box with every tool', () => {
+    show();
+    expect(screen.getByLabelText(/Paste something messy/)).toBeInTheDocument();
+    for (const name of ['Beautify', 'Format', 'Tabulate', 'Reader', 'Code Beautifier']) {
+      expect(screen.getByText(name)).toBeInTheDocument();
+    }
     expect(screen.getByText(/TheCodeGalaxy/)).toBeInTheDocument();
+  });
+
+  it('marks the best fit and hands the text over', () => {
+    show();
+    fireEvent.change(screen.getByLabelText(/Paste something messy/), { target: { value: '{"a":1}' } });
+    expect(screen.getByText('Best fit').closest('button')).toHaveTextContent('Format');
+    fireEvent.click(screen.getByText('Best fit'));
+    expect(takePaste()).toBe('{"a":1}');
+  });
+
+  it('guesses the tool from the text', () => {
+    expect(suggestTool('a,b,c\n1,2,3')).toBe('/tabulate');
+    expect(suggestTool('const x = 1;\nfunction y() {}')).toBe('/code-beautifier');
+    expect(suggestTool('call mom, then buy milk')).toBe('/beautify');
+  });
+
+  it('keeps the last five results and clears them', () => {
+    for (let i = 1; i <= 7; i++) saveRecent('Beautify', `result ${i}`);
+    saveRecent('Beautify', 'result 7');
+    expect(getRecent().map((r) => r.text)).toEqual([7, 6, 5, 4, 3].map((i) => `result ${i}`));
+    show();
+    fireEvent.click(screen.getByText('Clear'));
+    expect(getRecent()).toEqual([]);
   });
 });

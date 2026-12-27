@@ -4,6 +4,7 @@ import { WorkspaceHeader, FileUpload, OutputPane, ErrorMessage } from '@/compone
 import { Button, Card, CardContent } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useApi } from '@/hooks';
+import { saveRecent, takePaste } from '@/lib/handoff';
 import type { ProcessResponse } from '@/types';
 import { FormatMeta } from './FormatMeta';
 
@@ -44,16 +45,17 @@ const FORMAT_EXAMPLES: Record<string, { label: string; content: string }> = {
 const FORMAT_TABS = ['json', 'yaml', 'xml', 'toml', 'env', 'ini'];
 
 export function FormatPage() {
-  const [content, setContent] = useState('');
+  const [content, setContent] = useState(takePaste);
   const [tabSize, setTabSize] = useState(2);
   const [activeFormat, setActiveFormat] = useState('json');
   const { data, isLoading, error, execute } = useApi<ProcessResponse>();
 
   const handleFormat = useCallback(async () => {
     if (!content.trim()) return;
-    await execute(
+    const done = await execute(
       api.process('/format/process')({ content, tab_size: tabSize }),
     );
+    saveRecent('Format', done?.result);
   }, [content, tabSize, execute]);
 
   const handleFile = useCallback(async (file: File) => {

@@ -4,6 +4,7 @@ import { WorkspaceHeader, OutputPane, ErrorMessage } from '@/components/shared';
 import { Button, Card, CardContent, Badge } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useApi } from '@/hooks';
+import { saveRecent, takePaste } from '@/lib/handoff';
 import type { ProcessResponse } from '@/types';
 
 const LANGUAGES = [
@@ -73,7 +74,7 @@ const EXTENSION_MAP: Record<string, string> = {
 const ACCEPT_EXTS = '.py,.js,.jsx,.ts,.tsx,.html,.htm,.css,.scss,.sass,.less,.java,.c,.h,.cpp,.hpp,.cs,.go,.rs,.kt,.kts,.swift,.scala,.dart,.m,.mm,.sql,.json,.xml,.yaml,.yml,.toml,.env,.ini,.rb,.php,.lua,.sh,.bash,.zsh,.pl,.pm,.r,.ex,.exs,.erl,.clj,.lisp,.md,.mdx,.sol,.elm,.vb,.ps1,.gradle,.Dockerfile,.Makefile';
 
 export function CodeBeautifierPage() {
-  const [input, setInput] = useState('');
+  const [input, setInput] = useState(takePaste);
   const [language, setLanguage] = useState('javascript');
   const [indentSize, setIndentSize] = useState(2);
   const [langSearch, setLangSearch] = useState('');
@@ -108,13 +109,14 @@ export function CodeBeautifierPage() {
   const handleBeautify = useCallback(async () => {
     if (!input.trim()) return;
     const ext = EXTENSION_MAP[language] || `.${language}`;
-    await execute(
+    const done = await execute(
       api.process('/code-beautifier/process')({
         content: input,
         filename: `code${ext}`,
         tab_size: indentSize,
       }),
     );
+    saveRecent('Code Beautifier', done?.result);
   }, [input, language, indentSize, execute]);
 
   const handleClear = useCallback(() => {

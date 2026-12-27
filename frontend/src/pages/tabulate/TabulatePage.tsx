@@ -3,6 +3,7 @@ import { Table2 } from 'lucide-react';
 import { WorkspaceHeader, FileUpload, DataTable, ErrorMessage } from '@/components/shared';
 import { Button, Card, CardContent, Badge } from '@/components/ui';
 import { api } from '@/lib/api';
+import { takePaste } from '@/lib/handoff';
 
 const WORKSPACE = {
   title: 'Tabulate',
@@ -103,6 +104,15 @@ export function TabulatePage() {
     setDelimiter(detectedDelim);
     await parseCSV(text, detectedDelim);
   }, [delimiter, parseCSV]);
+
+  // Text pasted on the home page opens as a table straight away.
+  useEffect(() => {
+    const text = takePaste();
+    if (!text) return;
+    const delim = text.split('\n')[0].includes('\t') ? '\t' : ',';
+    setDelimiter(delim);
+    parseCSV(text, delim);
+  }, [parseCSV]);
 
   const loadSample = useCallback(() => {
     setFileName(null);

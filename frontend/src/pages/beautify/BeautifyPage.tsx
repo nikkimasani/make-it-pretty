@@ -4,6 +4,7 @@ import { WorkspaceHeader, FileUpload, ErrorMessage } from '@/components/shared';
 import { Button, Card, CardContent, ToggleSwitch } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useApi } from '@/hooks';
+import { saveRecent, takePaste } from '@/lib/handoff';
 import type { ProcessResponse } from '@/types';
 import { BeautifyResult } from './BeautifyResult';
 
@@ -30,16 +31,17 @@ const EXAMPLES = [
 ];
 
 export function BeautifyPage() {
-  const [text, setText] = useState('');
+  const [text, setText] = useState(takePaste);
   const [grammarCheck, setGrammarCheck] = useState(true);
   const [emojiEnrichment, setEmojiEnrichment] = useState(false);
   const { data, isLoading, error, execute } = useApi<ProcessResponse>();
 
   const handleBeautify = useCallback(async () => {
     if (!text.trim()) return;
-    await execute(
+    const done = await execute(
       api.process('/beautify/process')({ content: text, grammar_check: grammarCheck, emoji_enrichment: emojiEnrichment }),
     );
+    saveRecent('Beautify', done?.result);
   }, [text, grammarCheck, emojiEnrichment, execute]);
 
   const handleFile = useCallback(async (file: File) => {

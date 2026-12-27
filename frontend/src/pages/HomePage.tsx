@@ -1,91 +1,123 @@
-import { ArrowRight, Sparkles } from 'lucide-react';
-import { NavLink } from 'react-router-dom';
-import { WORKSPACES, type WorkspaceConfig } from '@/types';
-import { Badge } from '@/components/ui';
+import { useState } from 'react';
+import { useNavigate, NavLink } from 'react-router-dom';
+import { BookOpen, Braces, Check, Code2, Copy, Table2, WandSparkles } from 'lucide-react';
+import { clearRecent, getRecent, sendPaste, suggestTool, type PasteTool } from '@/lib/handoff';
 
-function FeaturePill({ children }: { children: string }) {
-  return (
-    <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-primary-50 dark:bg-primary-500/10 text-primary-700 dark:text-primary-400 border border-primary-200 dark:border-primary-500/20 transition-all duration-200 hover:scale-105">
-      {children}
-    </span>
-  );
-}
-
-function WorkspaceCard({ workspace, index }: { workspace: WorkspaceConfig; index: number }) {
-  return (
-    <NavLink
-      to={workspace.path}
-      style={{ animationDelay: `${index * 80}ms` }}
-      className="group relative flex flex-col p-6 rounded-2xl bg-white dark:bg-surface-900 border border-surface-200 dark:border-surface-800 hover:border-primary-300 dark:hover:border-primary-700 shadow-sm hover:shadow-lg hover:shadow-primary-500/5 dark:hover:shadow-primary-500/10 transition-all duration-300 animate-slide-up"
-    >
-      <div className="flex items-center gap-3 mb-3">
-        <span className="flex items-center justify-center w-10 h-10 rounded-xl bg-primary-50 dark:bg-primary-500/10 text-xl shadow-sm" role="img" aria-label={workspace.title}>
-          {workspace.icon}
-        </span>
-        <h3 className="font-semibold text-surface-900 dark:text-surface-100 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">
-          {workspace.title}
-        </h3>
-      </div>
-      <p className="text-sm text-surface-500 dark:text-surface-400 leading-relaxed mb-4 flex-1">
-        {workspace.description}
-      </p>
-      <div className="flex flex-wrap gap-1.5 mb-4">
-        {workspace.supportedFormats.slice(0, 4).map((fmt) => (
-          <Badge key={fmt} variant="primary">.{fmt}</Badge>
-        ))}
-        {workspace.supportedFormats.length > 4 && (
-          <Badge variant="default">+{workspace.supportedFormats.length - 4}</Badge>
-        )}
-      </div>
-      <div className="flex items-center gap-1.5 text-xs font-medium text-primary-600 dark:text-primary-400 group-hover:gap-2 transition-all">
-        Open workspace <ArrowRight className="w-3 h-3 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-      </div>
-    </NavLink>
-  );
-}
+const TOOLS: { path: PasteTool; title: string; does: string; icon: typeof Braces }[] = [
+  { path: '/beautify', title: 'Beautify', does: 'Tidy up notes, emails and paragraphs', icon: WandSparkles },
+  { path: '/format', title: 'Format', does: 'Line up JSON, YAML, XML, TOML or .env', icon: Braces },
+  { path: '/tabulate', title: 'Tabulate', does: 'Turn CSV into a table you can sort', icon: Table2 },
+  { path: '/code-beautifier', title: 'Code Beautifier', does: 'Clean up code without changing what it does', icon: Code2 },
+];
 
 export function HomePage() {
+  const navigate = useNavigate();
+  const [text, setText] = useState('');
+  const [recent, setRecent] = useState(getRecent);
+  const [copied, setCopied] = useState('');
+  const suggested = text.trim() ? suggestTool(text) : null;
+
+  const open = (path: PasteTool) => {
+    if (text.trim()) sendPaste(text);
+    navigate(path);
+  };
+  const copy = async (id: string, value: string) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopied(id);
+      setTimeout(() => setCopied(''), 2000);
+    } catch {
+      setCopied('');
+    }
+  };
+
   return (
-    <div className="min-h-full">
-      {/* Hero */}
-      <section className="px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20 bg-grid">
-        <div className="max-w-4xl mx-auto text-center">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary-50 dark:bg-primary-500/10 border border-primary-200 dark:border-primary-500/20 mb-6 text-xs font-medium text-primary-700 dark:text-primary-400 animate-slide-up">
-            <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-            Five powerful workspaces, zero AI
-          </div>
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-surface-900 dark:text-surface-100 mb-4 text-balance tracking-tight leading-tight">
-            Make It Pretty
-          </h1>
-          <p className="text-base sm:text-lg text-surface-500 dark:text-surface-400 max-w-2xl mx-auto mb-8 leading-relaxed text-pretty">
-            Transform, beautify, format, and read your content — no account needed.
-            Your text goes to this site&rsquo;s server to be converted and isn&rsquo;t kept there.
-          </p>
-          <div className="flex flex-wrap items-center justify-center gap-2 mb-10">
-            <FeaturePill>No Account</FeaturePill>
-            <FeaturePill>No AI</FeaturePill>
-            <FeaturePill>Nothing Stored</FeaturePill>
-            <FeaturePill>Dark Mode</FeaturePill>
-          </div>
-        </div>
-      </section>
+    <div className="min-h-full px-4 sm:px-6 lg:px-8 py-6 sm:py-10 max-w-3xl mx-auto">
+      <h1 className="pl-12 lg:pl-0 text-2xl sm:text-3xl font-bold tracking-tight text-surface-900 dark:text-surface-100">Make It Pretty</h1>
+      <label htmlFor="paste" className="block mt-2 mb-3 text-base text-surface-600 dark:text-surface-300">
+        Paste something messy, then choose what to do with it.
+      </label>
+      <textarea
+        id="paste"
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        placeholder="Notes, an email, JSON, a CSV, code"
+        spellCheck={false}
+        className="w-full h-44 sm:h-56 px-4 py-3 text-base text-surface-900 dark:text-surface-100 bg-white dark:bg-surface-900 rounded-lg border border-surface-300 dark:border-surface-700 placeholder:text-surface-500 focus:outline-none focus:ring-2 focus:ring-primary-500"
+      />
 
-      {/* Workspace grid */}
-      <section className="px-4 sm:px-6 lg:px-8 py-8 sm:py-12" aria-label="Workspaces">
-        <div className="max-w-6xl mx-auto">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {WORKSPACES.map((workspace, i) => (
-              <WorkspaceCard key={workspace.id} workspace={workspace} index={i} />
+      <div className="mt-4 divide-y divide-surface-200 dark:divide-surface-800 border-y border-surface-200 dark:border-surface-800">
+        {TOOLS.map(({ path, title, does, icon: Icon }) => (
+          <button
+            key={path}
+            type="button"
+            onClick={() => open(path)}
+            className={`w-full min-h-[60px] flex items-center gap-4 px-3 py-3 text-left transition-colors ${
+              suggested === path ? 'bg-primary-50 dark:bg-primary-500/15' : 'hover:bg-surface-100 dark:hover:bg-surface-900'
+            }`}
+          >
+            <Icon className="w-5 h-5 shrink-0 text-primary-600 dark:text-primary-400" aria-hidden="true" />
+            <span className="flex-1">
+              <span className="block font-semibold text-surface-900 dark:text-surface-100">{title}</span>
+              <span className="block text-sm text-surface-600 dark:text-surface-300">{does}</span>
+            </span>
+            {suggested === path && (
+              <span className="text-sm font-medium text-primary-700 dark:text-primary-300">Best fit</span>
+            )}
+          </button>
+        ))}
+        <NavLink to="/reader" className="min-h-[60px] flex items-center gap-4 px-3 py-3 hover:bg-surface-100 dark:hover:bg-surface-900 transition-colors">
+          <BookOpen className="w-5 h-5 shrink-0 text-primary-600 dark:text-primary-400" aria-hidden="true" />
+          <span>
+            <span className="block font-semibold text-surface-900 dark:text-surface-100">Reader</span>
+            <span className="block text-sm text-surface-600 dark:text-surface-300">Read a web page or document without the clutter</span>
+          </span>
+        </NavLink>
+      </div>
+
+      {recent.length > 0 && (
+        <section className="mt-8" aria-labelledby="recent-title">
+          <div className="flex items-center justify-between">
+            <h2 id="recent-title" className="font-semibold text-surface-900 dark:text-surface-100">Your last results</h2>
+            <button
+              type="button"
+              onClick={() => {
+                clearRecent();
+                setRecent([]);
+              }}
+              className="min-h-[44px] px-2 text-sm text-surface-600 dark:text-surface-300 underline"
+            >
+              Clear
+            </button>
+          </div>
+          <ul className="space-y-2">
+            {recent.map((r) => (
+              <li key={r.id} className="flex items-center gap-3 rounded-lg border border-surface-200 dark:border-surface-800 pl-3">
+                <span className="flex-1 min-w-0 py-2">
+                  <span className="block truncate text-sm text-surface-900 dark:text-surface-100">{r.text.trim().slice(0, 120)}</span>
+                  <span className="block text-sm text-surface-600 dark:text-surface-400">
+                    {r.tool}, {new Date(r.at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                  </span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => copy(r.id, r.text)}
+                  aria-label={copied === r.id ? 'Copied' : 'Copy this result'}
+                  className="w-12 h-12 shrink-0 grid place-items-center text-primary-600 dark:text-primary-400"
+                >
+                  {copied === r.id ? <Check className="w-5 h-5" /> : <Copy className="w-5 h-5" />}
+                </button>
+              </li>
             ))}
-          </div>
-        </div>
-      </section>
+          </ul>
+        </section>
+      )}
 
-      {/* Footer */}
-      <footer className="px-4 sm:px-6 lg:px-8 py-8 border-t border-surface-100 dark:border-surface-800">
-        <p className="text-center text-xs text-surface-400 dark:text-surface-600">
-          Customized by Nikki &middot; Based on Make It Pretty by TheCodeGalaxy, open source (MIT)
+      <footer className="mt-10 text-sm text-surface-600 dark:text-surface-400 space-y-1">
+        <p>
+          Your text goes to this site&rsquo;s server to be converted and isn&rsquo;t kept there. Your last five results are saved only in this browser.
         </p>
+        <p>Customized by Nikki. Based on Make It Pretty by TheCodeGalaxy, open source (MIT).</p>
       </footer>
     </div>
   );
